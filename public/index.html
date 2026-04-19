@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auth App</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 400px; margin: 50px auto; padding: 20px; }
+    h1 { text-align: center; color: #333; }
+    .container { background: #f9f9f9; padding: 20px; border-radius: 8px; }
+    input { width: 100%; padding: 10px; margin: 10px 0; box-sizing: border-box; }
+    button { width: 100%; padding: 10px; background: #4CAF50; color: white; border: none; cursor: pointer; }
+    button:hover { background: #45a049; }
+    .msg { text-align: center; margin-top: 10px; }
+    .error { color: red; }
+    .success { color: green; }
+  </style>
+</head>
+<body>
+  <h1>অথ এবং লগইন</h1>
+  <div class="container">
+    <h2>রেজিস্ট্রেশন</h2>
+    <input type="text" id="regUsername" placeholder="ইউজারনেম">
+    <input type="email" id="regEmail" placeholder="ইমেইল">
+    <input type="password" id="regPassword" placeholder="পাসওয়ার্ড">
+    <button onclick="register()">রেজিস্টার</button>
+    <p class="msg" id="regMsg"></p>
+
+    <hr>
+
+    <h2>লগইন</h2>
+    <input type="email" id="loginEmail" placeholder="ইমেইল">
+    <input type="password" id="loginPassword" placeholder="পাসওয়ার্ড">
+    <button onclick="login()">লগইন</button>
+    <p class="msg" id="loginMsg"></p>
+  </div>
+
+  <script>
+    const API_URL = 'https://your-app.onrender.com';
+
+    async function register() {
+      const username = document.getElementById('regUsername').value;
+      const email = document.getElementById('regEmail').value;
+      const password = document.getElementById('regPassword').value;
+      const msg = document.getElementById('regMsg');
+
+      try {
+        const res = await fetch(API_URL + '/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, password })
+        });
+        const data = await res.json();
+        msg.textContent = data.message || data.error;
+        msg.className = 'msg ' + (res.ok ? 'success' : 'error');
+      } catch (err) {
+        msg.textContent = 'এরর: সার্ভারে কানেক্ট হয়নি';
+        msg.className = 'msg error';
+      }
+    }
+
+    async function login() {
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      const msg = document.getElementById('loginMsg');
+
+      try {
+        const res = await fetch(API_URL + '/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        msg.textContent = data.message || data.error;
+        msg.className = 'msg ' + (res.ok ? 'success' : 'error');
+      } catch (err) {
+        msg.textContent = 'এরর: সার্ভারে কানেক্ট হয়নি';
+        msg.className = 'msg error';
+      }
+    }
+  </script>
+</body>
+</html>
