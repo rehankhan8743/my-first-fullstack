@@ -11,38 +11,60 @@ app.use(express.json());
 app.use(express.static('public'));
 
 mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log("ডাটাবেস কানেক্ট হয়েছে!"))
-  .catch(err => console.log("এরর:", err));
+  .then(() => console.log('Database connected'))
+  .catch(err => console.error('Database error:', err));
 
 app.get('/', (req, res) => {
-  res.send("আমাদের সিম্পল অ্যাপ লাইভ হওয়ার জন্য তৈরি!");
+  res.send('Server is running!');
 });
 
 app.post('/register', async (req, res) => {
   try {
     const { username, email, password } = req.body;
+
+    if (!username || !email || !password) {
+      return res.status(400).json({ error: 'All fields are required' });
+    }
+
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ error: 'Email already exists' });
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = new User({ username, email, password: hashedPassword });
     await newUser.save();
-    res.status(201).json({ message: "ইউজার তৈরি সফল হয়েছে!" });
+
+    res.status(201).json({ message: 'Registration successful!' });
   } catch (err) {
-    res.status(500).json({ error: "রেজিস্ট্রেশন ব্যর্থ হয়েছে", details: err.message });
+    res.status(500).json({ error: 'Registration failed', details: err.message });
   }
 });
 
 app.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ error: 'All fields are required' });
+    }
+
     const user = await User.findOne({ email });
-    if (!user) return res.status(404).json({ error: "ইউজার পাওয়া যায়নি" });
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
     const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) return res.status(400).json({ error: "ভুল পাসওয়ার্ড" });
-    const token = jwt.sign({ id: user._id }, 'secret_key', { expiresIn: '1h' });
-    res.json({ token, message: "লগইন সফল!" });
+    if (!isMatch) {
+      return res.status(400).json({ error: 'Invalid password' });
+    }
+
+    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET || 'secret_key', { expiresIn: '1h' });
+    res.json({ token, message: 'Login successful!' });
   } catch (err) {
-    res.status(500).json({ error: "লগইন এরর" });
+    res.status(500).json({ error: 'Login failed' });
   }
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`সার্ভার চলছে ${PORT} পোর্টে`));
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
